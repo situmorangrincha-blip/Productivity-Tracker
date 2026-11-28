@@ -10,7 +10,8 @@ export async function GET() {
 
 export async function POST(req) {
   const ip = (req.headers.get('x-forwarded-for') || 'local').split(',')[0].trim()
-  if ((await hit(`auth:${ip}`, 600)) > 10) return json({ error: 'Terlalu banyak percobaan. Coba lagi 10 menit lagi.' }, 429)
+  const tries = await hit(`auth:${ip}`, 600).catch(() => 0) // database bermasalah tidak boleh mengunci login
+  if (tries > 10) return json({ error: 'Terlalu banyak percobaan. Coba lagi 10 menit lagi.' }, 429)
 
   const { scope, code } = await req.json().catch(() => ({}))
   if (!SCOPES.includes(scope) || !code) return json({ error: 'Kode kosong.' }, 400)
