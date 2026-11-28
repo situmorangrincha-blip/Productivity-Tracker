@@ -7,7 +7,7 @@ const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt
 
 export async function POST(req) {
   const ip = (req.headers.get('x-forwarded-for') || 'local').split(',')[0].trim()
-  if ((await hit(`req:${ip}`, 3600)) > 5) return json({ error: 'Terlalu banyak permintaan. Coba lagi nanti.' }, 429)
+  if ((await hit(`req:${ip}`, 3600).catch(() => 0)) > 5) return json({ error: 'Terlalu banyak permintaan. Coba lagi nanti.' }, 429)
 
   const b = await req.json().catch(() => ({}))
   const scope = b.scope === 'writing' ? 'writing' : 'works'
